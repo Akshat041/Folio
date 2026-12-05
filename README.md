@@ -25,6 +25,10 @@ Without Supabase environment variables, Folio uses IndexedDB in the current brow
 
 Import the repository with the Vite preset and set both Supabase variables in Vercel before building. The checked-in configuration runs `npm ci` and `npm run build`, then serves `dist`. Add the deployment URL to your Supabase Auth site settings. Verify sign-in, media playback, and owner isolation on your own deployment before storing private material. Browser microphone recording and PWA installation require a secure context such as HTTPS or localhost.
 
+## Deploy to GitHub Pages
+
+The `Deploy to GitHub Pages` workflow publishes the demo on pushes to `main`. For free GitHub Pages hosting, make the repository public, then open **Settings → Pages** and select **GitHub Actions** as the build and deployment source. After the workflow succeeds, the site is available at `https://akshat041.github.io/Folio/`. The Pages build uses the repository subpath and starts in demo mode; entries are stored only in each visitor's browser.
+
 ## Backup, restore, and migrate
 
 In Settings, choose **Export archive** to download a ZIP with `archive.json`, `archive.md`, and the original files under `media/`. Keep backups somewhere private. To restore, select the ZIP in Settings. The app preserves identifiers, timestamps, tag associations, and attachment order. Existing entry IDs are skipped, so interrupted imports can be retried. For a clean demo-to-cloud migration, export in demo mode and restore after signing in to the configured cloud app.

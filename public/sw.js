@@ -1,10 +1,14 @@
-const cacheName = 'folio-app-v2'
+const cacheName = 'folio-app-v3'
+const basePath = new URL('.', self.location.href).pathname
+const appPath = path => new URL(path.replace(/^\/+/, ''), new URL(basePath, self.location.origin)).pathname
+const appUrl = path => new URL(path, new URL(basePath, self.location.origin))
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)
-  const shell = await fetch('/', {cache:'reload'})
+  const shellPath = appPath('')
+  const shell = await fetch(shellPath, {cache:'reload'})
   if (!shell.ok) throw Error('Could not cache Folio')
   const html = await shell.clone().text()
-  const assets = Array.from(html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g), match => match[1])
+  const assets = Array.from(html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g), match => new URL(match[1], self.location.origin).pathname)
   const fonts = []
   for (const asset of assets.filter(path => path.endsWith('.css'))) {
     const response = await fetch(asset)
@@ -14,8 +18,9 @@ self.addEventListener('install', event => event.waitUntil((async () => {
       fonts.push(new URL(match[1].replace(/['"]/g, ''), new URL(asset, self.location.origin)).pathname)
     }
   }
-  await cache.addAll([...new Set([...assets, ...fonts, '/lake.jpg','/icon-192.png','/icon-512.png','/manifest.webmanifest'])])
-  await cache.put('/', shell)
+  const staticAssets = ['lake.jpg','icon-192.png','icon-512.png','manifest.webmanifest'].map(appPath)
+  await cache.addAll([...new Set([...assets, ...fonts, ...staticAssets])])
+  await cache.put(shellPath, shell)
   await self.skipWaiting()
 })()))
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -26,10 +31,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url)
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('/')))
+    event.respondWith(fetch(event.request).catch(() => caches.match(appPath(''), {ignoreSearch:true})))
     return
   }
-  if (url.pathname.startsWith('/assets/') || ['/lake.jpg','/manifest.webmanifest','/icon-192.png','/icon-512.png'].includes(url.pathname)) {
+  if (url.pathname.startsWith(appPath('assets/')) || ['lake.jpg','manifest.webmanifest','icon-192.png','icon-512.png'].map(appPath).includes(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName)
       const cached = await cache.match(event.request, {ignoreVary:true})
@@ -43,7 +48,7 @@ self.addEventListener('fetch', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url)
-  if (event.request.method !== 'POST' || url.origin !== self.location.origin || url.pathname !== '/share') return
+  if (event.request.method !== 'POST' || url.origin !== self.location.origin || url.pathname !== appPath('share')) return
   event.respondWith((async () => {
     const data = await event.request.formData()
     const share = {
@@ -69,6 +74,6 @@ self.addEventListener('fetch', event => {
         tx.objectStore('settings').put(share, 'incoming-share')
       })
     } finally { db.close() }
-    return Response.redirect(new URL('/?shared=1', self.location.origin), 303)
-  })().catch(() => Response.redirect(new URL('/?shared=error', self.location.origin), 303)))
+    return Response.redirect(appUrl('?shared=1'), 303)
+  })().catch(() => Response.redirect(appUrl('?shared=error'), 303)))
 })
