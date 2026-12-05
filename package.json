@@ -28,7 +28,8 @@
     "jszip": "^3.10.2",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "vercel": "^68.6.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
