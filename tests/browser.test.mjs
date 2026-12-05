@@ -139,6 +139,21 @@ test('mobile navigation, local draft and denied microphone', async () => {
   },{context:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}})
 })
 
+test('display name can be changed in settings and persists across reloads', async () => {
+  await browserSession(async page => {
+    assert.equal(await page.locator('.profile strong').textContent(),'You')
+    await page.getByRole('button',{name:'Settings',exact:true}).click()
+    const name = page.getByLabel('Display name')
+    await name.fill('Jamie Rivera')
+    await page.getByRole('button',{name:'Timeline',exact:true}).click()
+    assert.equal(await page.locator('.profile strong').textContent(),'Jamie Rivera')
+    assert.equal(await page.locator('.post-head strong').first().textContent(),'Jamie Rivera')
+    await page.reload()
+    await page.getByRole('button',{name:'Settings',exact:true}).click()
+    assert.equal(await page.getByLabel('Display name').inputValue(),'Jamie Rivera')
+  })
+})
+
 test('production shell supports offline drafts and receives shared content', {skip: !process.env.FOLIO_PWA_URL}, async () => {
   const browser = await chromium.launch({executablePath:binary,args:['--no-sandbox']})
   try {

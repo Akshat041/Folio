@@ -14,3 +14,4 @@
 .import-label{display:block;font-size:13px;margin:5px 0 15px}.import-label input{display:block;margin-top:6px;max-width:100%}
 .mobile-demo{display:none}
 @media(max-width:960px){.mobile-demo{display:block;color:var(--muted);font-size:11px;margin:-11px 0 12px}}
+.name-field{display:block;color:var(--muted);font-size:13px;margin:12px 0 4px}.name-field input{display:block;width:min(100%,360px);margin-top:7px;border:1px solid var(--line);border-radius:6px;padding:9px 10px;background:var(--panel);color:var(--text)}

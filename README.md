@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Without Supabase environment variables, Folio uses IndexedDB in the current browser profile and starts with sample entries. Keep a ZIP backup before clearing browser data. Production mode is enabled when Supabase configuration is present and requires both values. It never falls back to demo data on a service error.
+Without Supabase environment variables, Folio uses IndexedDB in the current browser profile and starts with sample entries. Set the display name in Settings; it is saved in this browser. Keep a ZIP backup before clearing browser data. Production mode is enabled when Supabase configuration is present and requires both values. It never falls back to demo data on a service error.
 
 ## Set up a private cloud archive
 
